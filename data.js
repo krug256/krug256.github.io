@@ -18,6 +18,7 @@ export const siteData = {
       solo: { en: "My Games", ru: "Мои игры" },
       coop: { en: "Collaborations", ru: "Совместные проекты" },
       commercial: { en: "Commercial Experience", ru: "Коммерческий опыт" },
+      drafts: { en: "In Development", ru: "В разработке" },
       contacts: { en: "Contacts", ru: "Контакты" }
     },
     sections: {
@@ -29,6 +30,25 @@ export const siteData = {
       link: { en: "Link", ru: "Ссылка" },
       downloadApk: { en: "Download APK", ru: "Скачать APK" },
       details: { en: "Details", ru: "Подробнее о разработке" }
+    },
+    // "In Development" tab. The drafts themselves are not here: they are encrypted in drafts.enc.json.
+    drafts: {
+      title: { en: "This section is locked", ru: "Раздел закрыт" },
+      text: {
+        en: "Early versions of games live here. They open with a password from the developer.",
+        ru: "Здесь лежат ранние версии игр. Они открываются по паролю, его даёт разработчик."
+      },
+      password: { en: "Password", ru: "Пароль" },
+      open: { en: "Open", ru: "Открыть" },
+      opening: { en: "Opening…", ru: "Открываю…" },
+      lock: { en: "Lock again", ru: "Закрыть раздел" },
+      play: { en: "Play", ru: "Играть" },
+      errors: {
+        wrong: { en: "Wrong password.", ru: "Пароль не подошёл." },
+        empty: { en: "There are no drafts here yet.", ru: "Черновиков пока нет." },
+        network: { en: "Could not load the drafts. Try again.", ru: "Не получилось загрузить черновики. Попробуй ещё раз." },
+        unsupported: { en: "This browser cannot open the section. Try a newer one.", ru: "Этот браузер не может открыть раздел. Попробуй более новый." }
+      }
     }
   },
   games: [

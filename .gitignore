@@ -1,0 +1,6 @@
+# Drafts: only the encrypted drafts.enc.json may be committed.
+# The editor and anything unencrypted stay outside the repository.
+drafts-editor.html
+drafts-private/
+drafts*.json
+!drafts.enc.json
