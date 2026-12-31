@@ -43,6 +43,12 @@ export const siteData = {
       opening: { en: "Opening…", ru: "Открываю…" },
       lock: { en: "Lock again", ru: "Закрыть раздел" },
       play: { en: "Play", ru: "Играть" },
+      loading: { en: "Loading", ru: "Загрузка" },
+      gameErrors: {
+        network: { en: "Could not load the game. Check the connection and try again.", ru: "Не получилось загрузить игру. Проверь интернет и попробуй ещё раз." },
+        broken: { en: "The game files are damaged.", ru: "Файлы игры повреждены." },
+        unsupported: { en: "Games do not run in this browser. Open the site in Chrome or Safari, not in a private window.", ru: "В этом браузере игра не запустится. Открой сайт в Chrome или Safari, не в приватном окне." }
+      },
       errors: {
         wrong: { en: "Wrong password.", ru: "Пароль не подошёл." },
         empty: { en: "There are no drafts here yet.", ru: "Черновиков пока нет." },

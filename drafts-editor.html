@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <!-- The page is not allowed to contact any server: everything happens on this computer. -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:">
+    <title>Добавить черновик</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: #0f0f0f;
+            color: #eee;
+            line-height: 1.6;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 30px 20px 60px;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 1.25rem;
+        }
+
+        section {
+            background: #161616;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        p {
+            margin: 0 0 14px;
+        }
+
+        .hint {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 14px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        input,
+        textarea {
+            display: block;
+            width: 100%;
+            margin-top: 4px;
+            padding: 10px 12px;
+            font: inherit;
+            font-size: 1rem;
+            color: #eee;
+            background: #0f0f0f;
+            border: 1px solid #333;
+            border-radius: 6px;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #6cf;
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0 16px;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            font: inherit;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: 1px solid #6cf;
+            background: transparent;
+            color: #6cf;
+            cursor: pointer;
+        }
+
+        button.main {
+            background: #3bccff;
+            border-color: #3bccff;
+            color: #000;
+        }
+
+        button.small {
+            padding: 5px 10px;
+            border-color: #333;
+            color: #ccc;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .draft {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            padding: 12px 0;
+            border-top: 1px solid #222;
+        }
+
+        .draft img,
+        .draft .noimg {
+            width: 96px;
+            height: 58px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #222;
+            flex: none;
+        }
+
+        .draft .name {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        #image-preview {
+            display: block;
+            max-width: 260px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+        }
+
+        details {
+            margin-bottom: 14px;
+        }
+
+        summary {
+            cursor: pointer;
+            color: #6cf;
+            margin-bottom: 10px;
+        }
+
+        code {
+            overflow-wrap: anywhere;
+            color: #6cf;
+        }
+
+        .message {
+            margin: 14px 0 0;
+            white-space: pre-line;
+        }
+
+        .message.bad {
+            color: #ff8a80;
+        }
+
+        .message.good {
+            color: #8ee6a8;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Черновики игр</h1>
+        <p class="hint">Всё шифруется прямо на этом компьютере, страница никуда ничего не отправляет.</p>
+
+        <section id="step-folder">
+            <h2>1. Папка сайта</h2>
+            <p>Выбери папку сайта на своём компьютере, ту, где лежит index.html. Браузер спросит разрешение, разреши.</p>
+            <button type="button" class="main" id="pick-folder">Выбрать папку сайта</button>
+            <p class="message bad" id="folder-message" role="alert" hidden></p>
+        </section>
+
+        <section id="step-password" hidden>
+            <h2>2. Пароль</h2>
+            <form id="password-form">
+                <p id="password-text"></p>
+                <label>Пароль
+                    <input id="password" autocomplete="off" spellcheck="false" required>
+                </label>
+                <div class="row">
+                    <button class="main" id="password-button">Дальше</button>
+                    <button type="button" id="generate">Придумать за меня</button>
+                </div>
+                <p class="message bad" id="password-message" role="alert" hidden></p>
+            </form>
+        </section>
+
+        <section id="step-list" hidden>
+            <div class="row" style="justify-content: space-between">
+                <h2>3. Игры</h2>
+                <button type="button" id="add">Добавить игру</button>
+            </div>
+            <div id="list"></div>
+            <div class="row" style="margin-top: 20px">
+                <button type="button" class="main" id="save">Сохранить</button>
+            </div>
+            <p class="message" id="save-message" role="status" hidden></p>
+            <div id="saved" hidden>
+                <p>Осталось залить на GitHub. Скажи Клоду на компьютере: «Закоммить и запушь папку drafts и файл drafts.enc.json».</p>
+                <p>Ссылка для своих, она сразу открывает раздел:<br><code id="share-link"></code></p>
+                <button type="button" id="copy-link">Скопировать ссылку</button>
+            </div>
+            <details style="margin-top: 20px">
+                <summary>Сменить пароль</summary>
+                <label>Новый пароль
+                    <input id="new-password" autocomplete="off" spellcheck="false">
+                </label>
+                <button type="button" id="change-password">Сменить</button>
+                <p class="message" id="change-message" role="status" hidden></p>
+            </details>
+        </section>
+
+        <section id="step-edit" hidden>
+            <h2 id="edit-heading"></h2>
+            <form id="edit-form">
+                <label>Название
+                    <input id="title-ru">
+                </label>
+                <label>Описание
+                    <textarea id="text-ru"></textarea>
+                </label>
+                <label>Папка с веб-сборкой, та, где лежит её index.html
+                    <input id="build" type="file" webkitdirectory>
+                </label>
+                <p class="hint" id="build-now"></p>
+                <label>Картинка
+                    <input id="image" type="file" accept="image/*">
+                </label>
+                <img id="image-preview" alt="" hidden>
+                <details id="more">
+                    <summary>Английский текст и ссылка</summary>
+                    <label>Название на английском
+                        <input id="title-en">
+                    </label>
+                    <label>Описание на английском
+                        <textarea id="text-en"></textarea>
+                    </label>
+                    <label>Ссылка, если игра лежит не на сайте
+                        <input id="link" type="url" placeholder="https://">
+                    </label>
+                </details>
+                <div class="row">
+                    <button class="main" id="edit-done">Готово</button>
+                    <button type="button" id="image-remove" hidden>Убрать картинку</button>
+                    <button type="button" id="edit-cancel">Отмена</button>
+                </div>
+                <p class="message bad" id="edit-message" role="alert" hidden></p>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const LIST_FILE = 'drafts.enc.json';
+        const GAMES_FOLDER = 'drafts';
+        const SITE = 'https://krug256.github.io/';
+        const ITERATIONS = 600000;
+        const MIN_PASSWORD = 12;
+        const IV_LENGTH = 12;
+        // GitHub takes files up to 25 MiB through its web page and up to 100 MiB through git.
+        const PIECE = 24 * 1024 * 1024;
+        const MAX_BUILD = 500 * 1024 * 1024;
+
+        // ---- Encryption. Must match drafts.js on the site. ----
+        const toBase64 = (bytes) => {
+            let text = '';
+            for (let i = 0; i < bytes.length; i += 32768) {
+                text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+            }
+            return btoa(text);
+        };
+        const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+        const random = (length) => crypto.getRandomValues(new Uint8Array(length));
+        const randomName = () => [...random(8)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+        const cleanPassword = (password) => password.normalize('NFKC').trim();
+
+        const deriveKey = async (password, salt, iterations, usage) => {
+            const secret = new TextEncoder().encode(cleanPassword(password));
+            const baseKey = await crypto.subtle.importKey('raw', secret, 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, baseKey,
+                { name: 'AES-GCM', length: 256 }, false, [usage]);
+        };
+
+        const encryptList = async (list, password) => {
+            const salt = random(16);
+            const iv = random(IV_LENGTH);
+            const key = await deriveKey(password, salt, ITERATIONS, 'encrypt');
+            const plain = new TextEncoder().encode(JSON.stringify({ drafts: list }));
+            const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain));
+            return JSON.stringify({
+                version: 1, iterations: ITERATIONS, salt: toBase64(salt), iv: toBase64(iv), data: toBase64(data)
+            }) + '\n';
+        };
+
+        const decryptList = async (fileText, password) => {
+            const file = JSON.parse(fileText);
+            const key = await deriveKey(password, fromBase64(file.salt), file.iterations, 'decrypt');
+            const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(file.iv) }, key, fromBase64(file.data));
+            return JSON.parse(new TextDecoder().decode(plain)).drafts;
+        };
+
+        // 16 characters without look-alikes (no 0/o, 1/l/i): easy to dictate, too long to guess.
+        const generatePassword = () => {
+            const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+            let text = '';
+            while (text.length < 16) {
+                const [byte] = random(1);
+                if (byte < 248) text += alphabet[byte % 31];
+            }
+            return text.match(/.{4}/g).join('-');
+        };
+
+        // ---- Packing a build ----
+
+        /** Finds the build inside the chosen folder: everything next to its topmost index.html. */
+        const readBuild = (fileList) => {
+            const files = [...fileList].map((file) => ({ file, path: file.webkitRelativePath || file.name }));
+            const pages = files.filter(({ path }) => /(^|\/)index\.html$/i.test(path))
+                .sort((a, b) => a.path.split('/').length - b.path.split('/').length);
+            if (!pages.length) throw new Error('В этой папке нет index.html. Выбери папку, куда Unity сохранил веб-сборку.');
+            const root = pages[0].path.slice(0, -'index.html'.length);
+            const build = files.filter(({ path }) => path.startsWith(root))
+                .map(({ file, path }) => ({ file, path: path.slice(root.length) }));
+            if (build.some(({ path }) => /\.br$/i.test(path))) {
+                throw new Error('Сборка сжата в Brotli, на сайте она не запустится. В Unity открой Player Settings, Publishing Settings, поставь Compression Format: Disabled и собери заново. Страница сожмёт её сама.');
+            }
+            const size = build.reduce((sum, { file }) => sum + file.size, 0);
+            if (size > MAX_BUILD) throw new Error('Сборка больше 500 МБ, для сайта на GitHub это слишком много.');
+            return build;
+        };
+
+        /** Compresses, encrypts and cuts a build. Gives the pieces to write and the record for the list. */
+        const packBuild = async (build, id, onProgress) => {
+            const files = [];
+            const parts = [];
+            let start = 0;
+            for (const [i, { file, path }] of build.entries()) {
+                onProgress(`Сжимаю ${i + 1} из ${build.length}`);
+                let blob = file;
+                let gzip = /\.gz$/i.test(path) ? 1 : 0; // already compressed by Unity
+                if (!gzip) {
+                    const packed = await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+                    if (packed.size < file.size * 0.95) {
+                        blob = packed;
+                        gzip = 1;
+                    }
+                }
+                files.push([path, start, blob.size, gzip]);
+                parts.push(blob);
+                start += blob.size;
+            }
+
+            const pack = new Blob(parts);
+            const rawKey = random(32);
+            const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['encrypt']);
+            const step = PIECE - IV_LENGTH - 16;
+            const pieces = [];
+            for (let at = 0; at < pack.size; at += step) {
+                onProgress(`Шифрую ${Math.round(at / pack.size * 100)}%`);
+                const iv = random(IV_LENGTH);
+                const data = await crypto.subtle.encrypt(
+                    { name: 'AES-GCM', iv, additionalData: new Uint8Array([pieces.length]) },
+                    key, await pack.slice(at, at + step).arrayBuffer());
+                pieces.push(new Blob([iv, data]));
+            }
+            return {
+                pieces,
+                game: {
+                    id, folder: randomName(), key: toBase64(rawKey), pieces: pieces.length,
+                    size: pieces.reduce((sum, piece) => sum + piece.size, 0), files
+                }
+            };
+        };
+
+        // ---- State ----
+        let folder = null;      // handle of the site folder
+        let listText = '';      // content of drafts.enc.json, empty when there is none yet
+        let password = '';
+        let drafts = [];
+        const packed = new Map(); // game folder -> pieces that are not written yet
+        let editing = -1;       // index of the draft being edited, drafts.length for a new one
+        let editImage = '';
+        let changed = false;
+
+        const say = (id, text, kind) => {
+            const node = $(id);
+            node.textContent = text;
+            node.hidden = !text;
+            if (kind !== undefined) node.className = `message ${kind}`;
+        };
+        const megabytes = (bytes) => `${(bytes / 1048576).toFixed(1).replace('.', ',')} МБ`;
+
+        // ---- 1. Folder ----
+        const readText = async (name) => {
+            try {
+                return await (await (await folder.getFileHandle(name)).getFile()).text();
+            } catch (err) {
+                if (err.name === 'NotFoundError') return '';
+                throw err;
+            }
+        };
+
+        $('pick-folder').addEventListener('click', async () => {
+            say('folder-message', '');
+            if (!window.showDirectoryPicker) {
+                say('folder-message', 'Этот браузер не умеет сохранять в папку. Открой страницу в Chrome или Edge на компьютере.');
+                return;
+            }
+            try {
+                folder = await window.showDirectoryPicker({ id: 'site-folder', mode: 'readwrite' });
+                if (!await readText('drafts.js')) {
+                    say('folder-message', 'Это не папка сайта: в ней нет файла drafts.js. Если папка та, сначала обнови её с GitHub.');
+                    return;
+                }
+                listText = await readText(LIST_FILE);
+            } catch (err) {
+                if (err.name !== 'AbortError') say('folder-message', 'Браузер не дал доступ к папке. Попробуй ещё раз и нажми «Разрешить».');
+                return;
+            }
+            $('password-text').textContent = listText
+                ? 'Введи пароль, который ты придумал для раздела.'
+                : `Придумай пароль для раздела, от ${MIN_PASSWORD} символов, и запиши его. Его ты дашь тем, кому можно играть.`;
+            $('generate').hidden = Boolean(listText);
+            $('step-folder').hidden = true;
+            $('step-password').hidden = false;
+            $('password').focus();
+        });
+
+        // ---- 2. Password ----
+        $('generate').addEventListener('click', () => { $('password').value = generatePassword(); });
+
+        const tooShort = (text) => text.length < MIN_PASSWORD
+            ? `Слишком короткий: нужно хотя бы ${MIN_PASSWORD} символов, иначе его можно подобрать.` : '';
+
+        $('password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            say('password-message', '');
+            const text = cleanPassword($('password').value);
+            if (!listText && tooShort(text)) {
+                say('password-message', tooShort(text));
+                return;
+            }
+            $('password-button').disabled = true;
+            try {
+                drafts = listText ? await decryptList(listText, text) : [];
+                password = text;
+                $('step-password').hidden = true;
+                showList();
+            } catch (err) {
+                say('password-message', err.name === 'OperationError' ? 'Пароль не подошёл.' : `Файл ${LIST_FILE} испорчен.`);
+            }
+            $('password-button').disabled = false;
+        });
+
+        // ---- 3. List ----
+        const button = (text, label, onClick, disabled) => {
+            const node = document.createElement('button');
+            node.type = 'button';
+            node.className = 'small';
+            node.textContent = text;
+            node.title = label;
+            node.setAttribute('aria-label', label);
+            node.disabled = Boolean(disabled);
+            node.addEventListener('click', onClick);
+            return node;
+        };
+
+        const touch = () => {
+            changed = true;
+            $('saved').hidden = true;
+            say('save-message', 'Есть несохранённые изменения.', '');
+        };
+
+        const move = (from, to) => {
+            drafts.splice(to, 0, ...drafts.splice(from, 1));
+            touch();
+            showList();
+        };
+
+        function showList() {
+            editing = -1;
+            $('step-list').hidden = false;
+            $('step-edit').hidden = true;
+            $('save').disabled = !changed;
+            if (!drafts.length) {
+                $('list').textContent = 'Пока пусто.';
+                return;
+            }
+            $('list').replaceChildren(...drafts.map((draft, i) => {
+                const row = document.createElement('div');
+                row.className = 'draft';
+                const picture = document.createElement(draft.image ? 'img' : 'div');
+                if (draft.image) {
+                    picture.src = draft.image;
+                    picture.alt = '';
+                } else {
+                    picture.className = 'noimg';
+                }
+                const name = document.createElement('div');
+                name.className = 'name';
+                name.textContent = draft.title.ru + (draft.game ? ` (${megabytes(draft.game.size)})` : '');
+                const remove = button('Удалить', 'Удалить игру', () => {
+                    if (remove.textContent === 'Удалить') {
+                        remove.textContent = 'Точно удалить?';
+                        return;
+                    }
+                    drafts.splice(i, 1);
+                    touch();
+                    showList();
+                });
+                row.append(picture, name,
+                    button('↑', 'Поднять выше', () => move(i, i - 1), i === 0),
+                    button('↓', 'Опустить ниже', () => move(i, i + 1), i === drafts.length - 1),
+                    button('Изменить', 'Изменить игру', () => showEdit(i)),
+                    remove);
+                return row;
+            }));
+        }
+
+        // ---- Edit form ----
+        const showImage = (image) => {
+            editImage = image;
+            $('image-preview').hidden = !image;
+            $('image-remove').hidden = !image;
+            if (image) $('image-preview').src = image;
+            else $('image-preview').removeAttribute('src');
+        };
+
+        function showEdit(index) {
+            editing = index;
+            const draft = drafts[index] || { title: {}, text: {} };
+            $('edit-heading').textContent = drafts[index] ? 'Изменить игру' : 'Новая игра';
+            $('title-ru').value = draft.title.ru || '';
+            $('title-en').value = draft.title.en || '';
+            $('text-ru').value = draft.text.ru || '';
+            $('text-en').value = draft.text.en || '';
+            $('link').value = draft.link || '';
+            $('build').value = '';
+            $('build-now').textContent = draft.game
+                ? `Сейчас добавлена сборка на ${megabytes(draft.game.size)}. Выбирай папку, только если хочешь её заменить.` : '';
+            $('image').value = '';
+            showImage(draft.image || '');
+            say('edit-message', '');
+            $('step-list').hidden = true;
+            $('step-edit').hidden = false;
+            $('title-ru').focus();
+        }
+
+        // Pictures go inside the encrypted list, so they are shrunk first.
+        const shrinkImage = async (file) => {
+            const bitmap = await createImageBitmap(file);
+            const scale = Math.min(1, 800 / bitmap.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(bitmap.width * scale);
+            canvas.height = Math.round(bitmap.height * scale);
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#1a1a1a';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.85);
+        };
+
+        $('add').addEventListener('click', () => showEdit(drafts.length));
+        $('edit-cancel').addEventListener('click', showList);
+        $('image-remove').addEventListener('click', () => {
+            $('image').value = '';
+            showImage('');
+        });
+        $('image').addEventListener('change', async () => {
+            const file = $('image').files[0];
+            if (!file) return;
+            say('edit-message', '');
+            try {
+                showImage(await shrinkImage(file));
+            } catch {
+                $('image').value = '';
+                say('edit-message', 'Не получилось прочитать картинку. Возьми PNG, JPG или WebP.');
+            }
+        });
+
+        $('edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            say('edit-message', '');
+            const value = (id) => $(id).value.trim();
+            const both = (ru, en) => ({ ru: ru || en, en: en || ru });
+            const title = both(value('title-ru'), value('title-en'));
+            if (!title.ru) {
+                say('edit-message', 'Напиши название.');
+                return;
+            }
+            const link = value('link');
+            if (link && !/^https:\/\//i.test(link)) {
+                say('edit-message', 'Ссылка должна начинаться с https://');
+                return;
+            }
+            let game = drafts[editing]?.game;
+            if ($('build').files.length) {
+                $('edit-done').disabled = true;
+                try {
+                    // The id stays the same for a new build, so players keep their saves.
+                    const result = await packBuild(readBuild($('build').files), game?.id || randomName(),
+                        (text) => { $('edit-done').textContent = text; });
+                    game = result.game;
+                    packed.set(game.folder, result.pieces);
+                } catch (err) {
+                    say('edit-message', err.message);
+                    return;
+                } finally {
+                    $('edit-done').disabled = false;
+                    $('edit-done').textContent = 'Готово';
+                }
+            }
+            drafts[editing] = { title, text: both(value('text-ru'), value('text-en')), link, image: editImage, game };
+            touch();
+            showList();
+        });
+
+        // ---- Save ----
+        const write = async (directory, name, content) => {
+            const stream = await (await directory.getFileHandle(name, { create: true })).createWritable();
+            await stream.write(content);
+            await stream.close();
+        };
+
+        const saveAll = async () => {
+            const text = await encryptList(drafts, password);
+            // Read it back the way the site will, before anything is written.
+            if (JSON.stringify(await decryptList(text, password)) !== JSON.stringify(drafts)) throw new Error('check failed');
+
+            const games = await folder.getDirectoryHandle(GAMES_FOLDER, { create: true });
+            const used = new Set(drafts.filter((draft) => draft.game).map((draft) => draft.game.folder));
+            for (const [name, pieces] of packed) {
+                if (!used.has(name)) continue;
+                const directory = await games.getDirectoryHandle(name, { create: true });
+                for (const [i, piece] of pieces.entries()) await write(directory, `${i}.bin`, piece);
+            }
+            await write(folder, LIST_FILE, text);
+            // Folders of deleted and replaced builds. Only names made by this page are touched.
+            const old = [];
+            for await (const name of games.keys()) {
+                if (/^[0-9a-f]{16}$/.test(name) && !used.has(name)) old.push(name);
+            }
+            for (const name of old) await games.removeEntry(name, { recursive: true });
+            packed.clear();
+        };
+
+        $('save').addEventListener('click', async () => {
+            $('save').disabled = true;
+            say('save-message', 'Сохраняю…', '');
+            try {
+                await saveAll();
+                changed = false;
+                say('save-message', `Сохранено в папку сайта, игр в разделе: ${drafts.length}.`, 'good');
+                $('share-link').textContent = `${SITE}#p=${encodeURIComponent(password)}`;
+                $('saved').hidden = false;
+            } catch (err) {
+                console.error(err);
+                say('save-message', 'Не получилось сохранить. Проверь, что папка на месте и на диске есть место, и попробуй ещё раз.', 'bad');
+                $('save').disabled = false;
+            }
+        });
+
+        $('copy-link').addEventListener('click', async () => {
+            await navigator.clipboard.writeText($('share-link').textContent);
+            $('copy-link').textContent = 'Скопировано';
+        });
+
+        $('change-password').addEventListener('click', () => {
+            const text = cleanPassword($('new-password').value);
+            if (tooShort(text)) {
+                say('change-message', tooShort(text), 'bad');
+                return;
+            }
+            password = text;
+            $('new-password').value = '';
+            touch();
+            $('save').disabled = false;
+            say('change-message', 'Новый пароль начнёт действовать, когда нажмёшь «Сохранить» и зальёшь файлы на GitHub.', 'good');
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (changed) e.preventDefault();
+        });
+    </script>
+</body>
+
+</html>

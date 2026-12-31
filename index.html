@@ -308,9 +308,15 @@
             cursor: default;
         }
 
-        .lock-box .lock-error {
+        .lock-box .lock-error,
+        .card .lock-error {
             color: #ff8a80;
             margin: 12px 0 0 0;
+        }
+
+        .btn-group .btn:disabled {
+            opacity: 0.6;
+            cursor: default;
         }
 
         .drafts-bar {
@@ -513,7 +519,7 @@
 
     <script type="module">
         import { siteData } from './data.js';
-        import { openDrafts } from './drafts.js';
+        import { openDrafts, loadGame } from './drafts.js';
 
         /** Resolve a localizable value: if it's an object with lang keys, pick current; otherwise return as-is. */
         const L = (val) => {
@@ -632,7 +638,15 @@
             }
             const body = el('div', 'card-body');
             body.append(el('h3', '', L(draft.title)), el('p', '', L(draft.text)));
-            if (/^https:\/\//i.test(draft.link || '')) {
+            if (draft.game) {
+                const play = el('button', 'btn btn-yandex', L(siteData.ui.drafts.play));
+                const error = el('p', 'lock-error');
+                error.hidden = true;
+                play.addEventListener('click', () => playDraft(draft.game, play, error));
+                const group = el('div', 'btn-group');
+                group.append(play);
+                body.append(group, error);
+            } else if (/^https:\/\//i.test(draft.link || '')) {
                 const link = el('a', 'btn btn-yandex', L(siteData.ui.drafts.play));
                 link.href = draft.link;
                 link.target = '_blank';
@@ -643,6 +657,23 @@
             }
             card.append(body);
             return card;
+        };
+
+        const playDraft = async (game, button, error) => {
+            const ui = siteData.ui.drafts;
+            button.disabled = true;
+            error.hidden = true;
+            try {
+                const src = await loadGame(game, (part) => {
+                    button.textContent = `${L(ui.loading)} ${Math.round(part * 100)}%`;
+                });
+                playIframe(src);
+            } catch (err) {
+                error.textContent = L(ui.gameErrors[err.message] || ui.gameErrors.network);
+                error.hidden = false;
+            }
+            button.textContent = L(ui.play);
+            button.disabled = false;
         };
 
         const renderDrafts = () => {
@@ -691,6 +722,17 @@
             drafts = null;
             renderDrafts();
         });
+
+        // A link like https://site/#p=PASSWORD opens the tab at once. The part after # is never sent to the server.
+        const openByLink = () => {
+            const match = location.hash.match(/^#p=(.+)$/);
+            if (!match) return;
+            history.replaceState(null, '', location.pathname + location.search);
+            document.querySelector('#main-nav [data-tab="drafts"]').click();
+            document.getElementById('drafts-password').value = decodeURIComponent(match[1]);
+            document.getElementById('drafts-lock').requestSubmit();
+        };
+        window.addEventListener('hashchange', openByLink);
 
         // ---- Full Render ----
         const renderAll = () => {
@@ -742,6 +784,7 @@
             b.classList.toggle('active', b.dataset.lang === currentLang);
         });
         renderAll();
+        openByLink();
     </script>
 </body>
 
